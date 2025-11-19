@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VisiRoute - AI Address Verification & Pre-Delivery Confirmation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        .lang-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 12px 24px;
+            border-radius: 50px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            border: 2px solid transparent;
+            font-size: 14px;
+        }
+
+        .lang-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(220, 38, 38, 0.3);
+            border-color: #dc2626;
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px 0;
+            z-index: 999;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+            padding: 100px 20px 60px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: moveGrid 20s linear infinite;
+        }
+
+        @keyframes moveGrid {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .hero-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .hero .tagline {
+            font-size: 1.3rem;
+            margin-bottom: 40px;
+            opacity: 0.95;
+            animation: fadeInUp 0.8s ease 0.2s both;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 15px 40px;
+            background: white;
+            color: #dc2626;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s;
+            animation: fadeInUp 0.8s ease 0.4s both;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        section {
+            padding: 80px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h2 {
+            font-size: 2.5rem;
+            margin-bottom: 50px;
+            text-align: center;
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .pain-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .pain-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .pain-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(220, 38, 38, 0.2);
+            border-color: #dc2626;
+        }
+
+        .pain-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .pain-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .solution {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 35px;
+            border-radius: 20px;
+            text-align: center;
+            transition: all 0.3s;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(220, 38, 38, 0.3);
+        }
+
+        .feature-number {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+            border-radius: 50%;
+            line-height: 50px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .feature-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .model-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+        }
+
+        .model-item {
+            padding: 25px;
+            background: linear-gradient(135deg, rgba(220, 38, 38, 0.08) 0%, rgba(153, 27, 27, 0.08) 100%);
+            border-radius: 15px;
+            border-left: 4px solid #dc2626;
+        }
+
+        .model-item h4 {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            color: #dc2626;
+        }
+
+        .impact {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+        }
+
+        .impact h2 {
+            color: white;
+            -webkit-text-fill-color: white;
+        }
+
+        .impact-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            text-align: center;
+        }
+
+        .stat {
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            transition: all 0.3s;
+        }
+
+        .stat:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .prototype-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .prototype-card {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .prototype-screen {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .contact {
+            background: white;
+            text-align: center;
+        }
+
+        .contact-info {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 40px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 20px;
+        }
+
+        .contact-button {
+            display: inline-block;
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+
+        .contact-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(220, 38, 38, 0.4);
+        }
+
+        footer {
+            background: #2d3748;
+            color: white;
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        .chatbot-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1001;
+        }
+
+        .chatbot-toggle {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(220, 38, 38, 0.4);
+            transition: all 0.3s;
+            color: white;
+            font-size: 24px;
+        }
+
+        .chatbot-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 30px rgba(220, 38, 38, 0.6);
+        }
+
+        .chatbot-box {
+            display: none;
+            position: absolute;
+            bottom: 80px;
+            right: 0;
+            width: 380px;
+            height: 500px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chatbot-box.active {
+            display: flex;
+        }
+
+        .chatbot-header {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+            padding: 20px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chatbot-close {
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        .chatbot-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 15px;
+            line-height: 1.4;
+            font-size: 14px;
+        }
+
+        .message.bot .message-content {
+            background: white;
+            color: #333;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+        }
+
+        .chatbot-input {
+            display: flex;
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .chatbot-input input {
+            flex: 1;
+            border: 1px solid #e0e0e0;
+            border-radius: 25px;
+            padding: 12px 20px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .chatbot-input input:focus {
+            border-color: #dc2626;
+        }
+
+        .chatbot-send {
+            margin-left: 10px;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .chatbot-send:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(220, 38, 38, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .hero .tagline {
+                font-size: 1rem;
+            }
+
+            h2 {
+                font-size: 1.8rem;
+            }
+
+            .chatbot-box {
+                width: calc(100vw - 40px);
+                height: 70vh;
+            }
+
+            .lang-toggle {
+                top: 10px;
+                right: 10px;
+                padding: 8px 16px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="lang-toggle" onclick="toggleLanguage()">
+        <span id="langText">EN ↔ TH</span>
+    </div>
+
+    <nav>
+        <div class="nav-container">
+            <div class="logo">VisiRoute</div>
+        </div>
+    </nav>
+
+    <section class="hero" id="hero">
+        <div class="hero-content">
+            <h1 data-en="VisiRoute" data-th="VisiRoute">VisiRoute</h1>
+            <p class="tagline" data-en="AI-powered address verification + vision delivery confirmation — ensuring every package is sent only when the recipient is truly available." 
+               data-th="AI ตรวจสอบที่อยู่ + ยืนยันการจัดส่งด้วยภาพ ส่งเมื่อมั่นใจว่ามีผู้รับจริงเท่านั้น">
+               AI-powered address verification + vision delivery confirmation — ensuring every package is sent only when the recipient is truly available.
+            </p>
+            <a href="#contact" class="cta-button" data-en="Get Started" data-th="เริ่มใช้งาน">Get Started</a>
+        </div>
+    </section>
+
+    <section id="pain">
+        <h2 data-en="Problems We Solve" data-th="ปัญหาที่เราแก้ไข">Problems We Solve</h2>
+        <div class="pain-grid">
+            <div class="pain-card">
+                <div class="pain-icon">🚴</div>
+                <h3 data-en="Wasted Courier Trips" data-th="บุรุษไปรษณีวิ่งฟรี">Wasted Courier Trips</h3>
+                <p data-en="Couriers waste time traveling to homes where no one is available" 
+                   data-th="บุรุษไปรษณีวิ่งฟรีเพราะบ้านไม่มีคนอยู่">
+                   Couriers waste time traveling to homes where no one is available
+                </p>
+            </div>
+            <div class="pain-card">
+                <div class="pain-icon">🏠</div>
+                <h3 data-en="Wrong / Unclear Addresses" data-th="ที่อยู่ผิด / ไม่ชัดเจน">Wrong / Unclear Addresses</h3>
+                <p data-en="Wrong or unclear addresses cause failed deliveries" 
+                   data-th="ที่อยู่ผิด / ไม่ชัดเจน → ส่งไม่ถึง">
+                   Wrong or unclear addresses cause failed deliveries
+                </p>
+            </div>
+            <div class="pain-card">
+                <div class="pain-icon">🔄</div>
+                <h3 data-en="Customers Not Home" data-th="ลูกค้าไม่อยู่">Customers Not Home</h3>
+                <p data-en="Customers not home → repeated delivery attempts" 
+                   data-th="ลูกค้าไม่อยู่ → ต้องวนส่งซ้ำ">
+                   Customers not home → repeated delivery attempts
+                </p>
+            </div>
+            <div class="pain-card">
+                <div class="pain-icon">💰</div>
+                <h3 data-en="Last-Mile Cost Increase" data-th="ต้นทุน Last Mile เพิ่ม">Last-Mile Cost Increase</h3>
+                <p data-en="Last-mile costs increase by 20–40%" 
+                   data-th="ต้นทุน Last Mile เพิ่ม 20–40%">
+                   Last-mile costs increase by 20–40%
+                </p>
+            </div>
+            <div class="pain-card">
+                <div class="pain-icon">📸</div>
+                <h3 data-en="No Proof" data-th="ไม่มีหลักฐาน">No Proof</h3>
+                <p data-en="No proof → disputes and false claims" 
+                   data-th="ไม่มีหลักฐาน → เคลมเท็จ / ข้อพิพาท">
+                   No proof → disputes and false claims
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="solution" id="solution">
+        <h2 data-en="Our Solution" data-th="โซลูชันของเรา">Our Solution</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-number">1</div>
+                <h3 data-en="AI Address Verification (Before dispatch)" data-th="AI ตรวจสอบที่อยู่ (ก่อนจัดส่ง)">AI Address Verification (Before dispatch)</h3>
+                <p data-en="Verify address validity via Maps API + Thai DB" 
+                   data-th="ตรวจที่อยู่ผ่าน Maps API + ฐานข้อมูลไทย">
+                   Verify address validity via Maps API + Thai DB
+                </p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-number">2</div>
+                <h3 data-en="Pre-Delivery Recipient Confirmation" data-th="ยืนยันผู้รับก่อนส่ง">Pre-Delivery Recipient Confirmation</h3>
+                <p data-en="Send SMS/LINE → recipient confirms availability" 
+                   data-th="ส่ง SMS/LINE ให้ผู้รับกดยืนยันว่ามีคนอยู่บ้าน">
+                   Send SMS/LINE → recipient confirms availability
+                </p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-number">3</div>
+                <h3 data-en="Dynamic Routing Adjustment" data-th="ปรับเส้นทางอัตโนมัติ">Dynamic Routing Adjustment</h3>
+                <p data-en="If recipient does not confirm → system holds parcel" 
+                   data-th="หากยังไม่ยืนยัน → ระบบยังไม่ปล่อยขึ้นรถ">
+                   If recipient does not confirm → system holds parcel
+                </p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-number">4</div>
+                <h3 data-en="Vision Proof-of-Delivery (POD)" data-th="Vision Proof-of-Delivery">Vision Proof-of-Delivery (POD)</h3>
+                <p data-en="AI validates package, condition, timestamp, GPS" 
+                   data-th="AI ตรวจกล่อง สภาพ จุดส่งจริง Timestamp + GPS">
+                   AI validates package, condition, timestamp, GPS
+                </p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-number">5</div>
+                <h3 data-en="Optional Vision Add-ons" data-th="Vision Add-ons เพิ่มเติม">Optional Vision Add-ons</h3>
+                <p data-en="Loading Optimization, Cold Chain Monitor, Locker Vision" 
+                   data-th="Loading Optimization, Cold Chain Monitor, Locker Vision">
+                   Loading Optimization, Cold Chain Monitor, Locker Vision
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2 data-en="Business Model" data-th="โมเดลธุรกิจ">Business Model</h2>
+        <div class="model-grid">
+            <div class="model-item">
+                <h4 data-en="Per-Verification Fee" data-th="ค่าตรวจสอบรายครั้ง">Per-Verification Fee</h4>
+                <p data-en="0.50–1 THB per address verification" 
+                   data-th="ค่าตรวจสอบที่อยู่ต่อครั้ง 0.50–1 บาท">
+                   0.50–1 THB per address verification
+                </p>
+            </div>
+            <div class="model-item">
+                <h4 data-en="Monthly Subscription" data-th="รายเดือน">Monthly Subscription</h4>
+                <p data-en="499–1,990 THB monthly plans" 
+                   data-th="รายเดือน 499–1,990 บาท">
+                   499–1,990 THB monthly plans
+                </p>
+            </div>
+            <div class="model-item">
+                <h4 data-en="Cold Chain AI Add-on" data-th="Add-on: Cold Chain">Cold Chain AI Add-on</h4>
+                <p data-en="Premium monitoring for temperature-sensitive deliveries" 
+                   data-th="Add-on: Cold Chain AI สำหรับสินค้าอุณหภูมิ">
+                   Premium monitoring for temperature-sensitive deliveries
+                </p>
+            </div>
+            <div class="model-item">
+                <h4 data-en="Smart Locker AI Add-on" data-th="Add-on: Smart Locker">Smart Locker AI Add-on</h4>
+                <p data-en="Vision system for smart locker networks" 
+                   data-th="Add-on: Smart Locker AI สำหรับตู้ล็อกเกอร์">
+                   Vision system for smart locker networks
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="impact">
+        <h2 data-en="Our Impact" data-th="ผลกระทบของเรา">Our Impact</h2>
+        <div class="impact-stats">
+            <div class="stat">
+                <div class="stat-number">20-30%</div>
+                <div class="stat-label" data-en="Reduce failed trips" data-th="ลดการวิ่งฟรี">Reduce failed trips</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number">80%</div>
+                <div class="stat-label" data-en="Reduce human error" data-th="ลด Human Error">Reduce human error</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number">25%</div>
+                <div class="stat-label" data-en="Increase efficiency" data-th="เพิ่มประสิทธิภาพรวม">Increase efficiency</div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2 data-en="Prototype Preview" data-th="ตัวอย่างต้นแบบ">Prototype Preview</h2>
+        <div class="prototype-grid">
+            <div class="prototype-card">
+                <div class="prototype-screen">🌐</div>
+                <h3 data-en="Web-app: Address Verification" data-th="เว็บกรอกที่อยู่ → AI ตรวจ">Web-app: Address Verification</h3>
+                <p data-en="Input address → AI verifies validity" 
+                   data-th="เว็บกรอกที่อยู่ → AI ตรวจสอบความถูกต้อง">
+                   Input address → AI verifies validity
+                </p>
+            </div>
+            <div class="prototype-card">
+                <div class="prototype-screen">📱</div>
+                <h3 data-en="SMS Confirmation Mock" data-th="Mock การยืนยันผ่าน SMS">SMS Confirmation Mock</h3>
+                <p data-en="Recipient confirms availability via SMS/LINE" 
+                   data-th="Mock การยืนยันผ่าน SMS/LINE">
+                   Recipient confirms availability via SMS/LINE
+                </p>
+            </div>
+            <div class="prototype-card">
+                <div class="prototype-screen">📊</div>
+                <h3 data-en="Dashboard: Confirmed vs Unconfirmed" data-th="Dashboard ยืนยันแล้ว/ยังไม่ยืนยัน">Dashboard: Confirmed vs Unconfirmed</h3>
+                <p data-en="Track which addresses are confirmed and ready" 
+                   data-th="Dashboard ยืนยันแล้ว/ยังไม่ยืนยัน พร้อมส่ง">
+                   Track which addresses are confirmed and ready
+                </p>
+            </div>
+            <div class="prototype-card">
+                <div class="prototype-screen">📸</div>
+                <h3 data-en="POD Vision Demo" data-th="ตัวอย่าง POD Vision">POD Vision Demo</h3>
+                <p data-en="AI photo validation at delivery point" 
+                   data-th="ตัวอย่าง POD Vision สำหรับการจัดส่ง">
+                   AI photo validation at delivery point
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="contact" id="contact">
+        <h2 data-en="Get In Touch" data-th="ติดต่อเรา">Get In Touch</h2>
+        <div class="contact-info">
+            <p data-en="Ready to reduce failed deliveries and cut last-mile costs? Contact us today!" 
+               data-th="พร้อมที่จะลดการวิ่งฟรีและลดต้นทุน Last Mile แล้วหรือยัง? ติดต่อเราวันนี้!">
+               Ready to reduce failed deliveries and cut last-mile costs? Contact us today!
+            </p>
+            <a href="mailto:contact@visiroute.com" class="contact-button" data-en="Contact Us" data-th="ติดต่อเรา">Contact Us</a>
+        </div>
+    </section>
+
+    <footer>
+        <p data-en="© 2025 VisiRoute. All rights reserved." data-th="© 2025 VisiRoute สงวนลิขสิทธิ์">© 2025 VisiRoute. All rights reserved.</p>
+    </footer>
+
+    <div class="chatbot-container">
+        <div class="chatbot-toggle" onclick="toggleChatbot()">💬</div>
+        <div class="chatbot-box" id="chatbot">
+            <div class="chatbot-header">
+                <span data-en="Ask VisiRoute AI" data-th="ถาม VisiRoute AI">Ask VisiRoute AI</span>
+                <span class="chatbot-close" onclick="toggleChatbot()">✕</span>
+            </div>
+            <div class="chatbot-messages" id="chatMessages"></div>
+            <div class="chatbot-input">
+                <input type="text" id="chatInput" placeholder="Type your question..." data-en-placeholder="Type your question..." data-th-placeholder="พิมพ์คำถามของคุณ...">
+                <button class="chatbot-send" onclick="sendMessage()" data-en="Send" data-th="ส่ง">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentLang = 'en';
+
+        const knowledgeBase = {
+            en: [
+                {
+                    keywords: ['visiroute', 'what is', 'about', 'company', 'service'],
+                    answer: 'VisiRoute is an AI-powered address verification and pre-delivery confirmation system. Before a package leaves the warehouse, our AI verifies whether the address has a real recipient who confirms availability, reducing failed deliveries by 20-30%, saving last-mile costs, and boosting customer trust.'
+                },
+                {
+                    keywords: ['problem', 'solve', 'pain point', 'issue', 'challenge'],
+                    answer: 'We solve 5 critical last-mile delivery problems: 1) Couriers waste time traveling to homes where no one is available, 2) Wrong/unclear addresses cause failed deliveries, 3) Customers not home requiring repeated attempts, 4) Last-mile costs increase by 20-40%, and 5) No proof leading to disputes and false claims.'
+                },
+                {
+                    keywords: ['feature', 'solution', 'how', 'work'],
+                    answer: 'Our 5 key features: 1) AI Address Verification via Maps API + Thai DB before dispatch, 2) Pre-Delivery Recipient Confirmation through SMS/LINE, 3) Dynamic Routing Adjustment (system holds parcels if not confirmed), 4) Vision Proof-of-Delivery with AI validation of package/condition/GPS, 5) Optional Vision Add-ons like Loading Optimization and Cold Chain Monitor.'
+                },
+                {
+                    keywords: ['address', 'verification', 'verify', 'check'],
+                    answer: 'Our AI Address Verification validates addresses BEFORE dispatch using Maps API and Thai database. This ensures the delivery address is real, accurate, and complete before the courier leaves the warehouse, eliminating wasted trips to wrong addresses.'
+                },
+                {
+                    keywords: ['confirmation', 'recipient', 'sms', 'line', 'available'],
+                    answer: 'Pre-Delivery Recipient Confirmation sends SMS/LINE messages to recipients asking them to confirm they will be available. If they confirm, the package is dispatched. If not, the system holds the parcel until confirmation is received, preventing failed delivery attempts.'
+                },
+                {
+                    keywords: ['price', 'cost', 'pricing', 'fee', 'subscription', 'pay'],
+                    answer: 'Our pricing model includes: Per-verification fee of 0.50-1 THB per address check, Monthly subscription plans from 499-1,990 THB, and optional Add-ons for Cold Chain AI monitoring and Smart Locker AI integration.'
+                },
+                {
+                    keywords: ['impact', 'result', 'benefit', 'reduce', 'save'],
+                    answer: 'VisiRoute delivers measurable impact: 20-30% reduction in failed trips (couriers going to homes with no one there), 80% reduction in human error, and 25% increase in overall operational efficiency.'
+                },
+                {
+                    keywords: ['pod', 'proof', 'delivery', 'photo', 'vision'],
+                    answer: 'Vision Proof-of-Delivery (POD) uses AI to validate packages at delivery points. The system checks the package condition, verifies timestamp and GPS location, providing undeniable proof that the delivery was completed correctly.'
+                },
+                {
+                    keywords: ['routing', 'dynamic', 'hold', 'dispatch'],
+                    answer: 'Dynamic Routing Adjustment intelligently manages dispatch. If a recipient has not confirmed availability, the system automatically holds the parcel and does not put it on the delivery vehicle, preventing wasted courier trips.'
+                },
+                {
+                    keywords: ['prototype', 'demo', 'preview'],
+                    answer: 'Our prototype includes 4 components: 1) Web-app for address input and AI verification, 2) SMS confirmation mockup showing recipient interaction, 3) Dashboard tracking confirmed vs unconfirmed addresses, and 4) POD Vision demo showing AI photo validation at delivery.'
+                },
+                {
+                    keywords: ['contact', 'reach', 'email', 'get in touch'],
+                    answer: 'You can contact us at contact@visiroute.com or click the "Contact Us" button on this page. We would love to discuss how VisiRoute can help reduce your failed deliveries and cut last-mile costs!'
+                },
+                {
+                    keywords: ['cold chain', 'temperature', 'monitoring'],
+                    answer: 'Our Cold Chain AI Add-on provides premium monitoring for temperature-sensitive deliveries, ensuring product quality throughout the delivery journey.'
+                },
+                {
+                    keywords: ['smart locker', 'locker', 'parcel locker'],
+                    answer: 'Smart Locker AI Add-on integrates vision systems with smart locker networks to ensure packages are placed in correct compartments and tracked properly.'
+                }
+            ],
+            th: [
+                {
+                    keywords: ['visiroute', 'คืออะไร', 'เกี่ยวกับ', 'บริษัท', 'บริการ'],
+                    answer: 'VisiRoute คือระบบตรวจสอบที่อยู่และยืนยันผู้รับก่อนจัดส่งด้วย AI ก่อนพัสดุออกจากคลัง ระบบ AI ตรวจสอบว่าที่อยู่นั้นมีผู้รับจริง พร้อมยืนยันสถานะการติดต่อได้ ลดการวิ่งฟรี 20-30% ลดต้นทุน เพิ่มความเชื่อมั่น'
+                },
+                {
+                    keywords: ['ปัญหา', 'แก้', 'pain point', 'ประเด็น'],
+                    answer: 'เราแก้ปัญหา 5 ข้อ: 1) บุรุษไปรษณีวิ่งฟรีเพราะบ้านไม่มีคนอยู่, 2) ที่อยู่ผิด/ไม่ชัดเจน ส่งไม่ถึง, 3) ลูกค้าไม่อยู่ ต้องวนส่งซ้ำ, 4) ต้นทุน Last Mile เพิ่ม 20-40%, 5) ไม่มีหลักฐาน เกิดข้อพิพาทและเคลมเท็จ'
+                },
+                {
+                    keywords: ['ฟีเจอร์', 'โซลูชัน', 'ทำงาน', 'อย่างไร'],
+                    answer: 'ฟีเจอร์หลัก 5 ข้อ: 1) AI ตรวจสอบที่อยู่ผ่าน Maps API + ฐานข้อมูลไทยก่อนจัดส่ง, 2) ยืนยันผู้รับก่อนส่งผ่าน SMS/LINE, 3) ปรับเส้นทางอัตโนมัติ (หากยังไม่ยืนยันระบบยังไม่ปล่อยขึ้นรถ), 4) Vision POD ตรวจกล่อง สภาพ GPS, 5) Vision Add-ons เพิ่มเติม'
+                },
+                {
+                    keywords: ['ที่อยู่', 'ตรวจสอบ', 'เช็ค', 'verification'],
+                    answer: 'AI ตรวจสอบที่อยู่ก่อนจัดส่ง ใช้ Maps API และฐานข้อมูลไทยตรวจสอบว่าที่อยู่จริง ถูกต้อง ครบถ้วน ก่อนที่คนส่งจะออกจากคลัง ขจัดการวิ่งฟรีไปที่อยู่ผิด'
+                },
+                {
+                    keywords: ['ยืนยัน', 'ผู้รับ', 'sms', 'line', 'มีคน'],
+                    answer: 'ระบบส่ง SMS/LINE ให้ผู้รับยืนยันว่ามีคนอยู่บ้าน ถ้ายืนยันแล้วจึงจัดส่ง ถ้ายังไม่ยืนยันระบบจะยังไม่ปล่อยพัสดุขึ้นรถ ป้องกันการส่งไม่สำเร็จ'
+                },
+                {
+                    keywords: ['ราคา', 'ต้นทุน', 'ค่าใช้จ่าย', 'ค่าบริการ', 'รายเดือน'],
+                    answer: 'โมเดลราคา: ค่าตรวจสอบรายครั้ง 0.50-1 บาท, รายเดือน 499-1,990 บาท, และ Add-on เพิ่มเติมสำหรับ Cold Chain AI และ Smart Locker AI'
+                },
+                {
+                    keywords: ['ผลกระทบ', 'ผลลัพธ์', 'ประโยชน์', 'ลด', 'ประหยัด'],
+                    answer: 'ผลกระทบที่วัดได้: ลดการวิ่งฟรี 20-30%, ลด Human Error 80%, เพิ่มประสิทธิภาพรวม 25%'
+                },
+                {
+                    keywords: ['pod', 'หลักฐาน', 'จัดส่ง', 'ภาพ', 'vision'],
+                    answer: 'Vision Proof-of-Delivery (POD) ใช้ AI ตรวจสอบพัสดุ ณ จุดจัดส่ง ตรวจสภาพกล่อง ยืนยัน timestamp และ GPS ให้หลักฐานที่แน่ชัดว่าการจัดส่งสำเร็จถูกต้อง'
+                },
+                {
+                    keywords: ['เส้นทาง', 'ปรับ', 'พัก', 'จัดส่ง'],
+                    answer: 'ปรับเส้นทางอัตโนมัติจัดการการจัดส่งอย่างชาญฉลาด ถ้าผู้รับยังไม่ยืนยัน ระบบจะพักพัสดุและไม่ขึ้นรถ ป้องกันการวิ่งฟรี'
+                },
+                {
+                    keywords: ['ต้นแบบ', 'เดโม', 'ตัวอย่าง'],
+                    answer: 'ต้นแบบของเรามี 4 ส่วน: 1) เว็บกรอกที่อยู่และ AI ตรวจสอบ, 2) Mock การยืนยันผ่าน SMS, 3) Dashboard ติดตามยืนยันแล้ว/ยังไม่ยืนยัน, 4) ตัวอย่าง POD Vision'
+                },
+                {
+                    keywords: ['ติดต่อ', 'อีเมล', 'ติดต่อเรา'],
+                    answer: 'ติดต่อเราได้ที่ contact@visiroute.com หรือคลิกปุ่ม "ติดต่อเรา" บนหน้านี้ เรายินดีพูดคุยว่า VisiRoute จะช่วยลดการวิ่งฟรีและลดต้นทุน Last Mile ได้อย่างไร!'
+                },
+                {
+                    keywords: ['cold chain', 'อุณหภูมิ', 'ตรวจสอบ'],
+                    answer: 'Cold Chain AI Add-on ให้บริการตรวจสอบพรีเมียมสำหรับสินค้าที่ต้องควบคุมอุณหภูมิ รับรองคุณภาพตลอดการจัดส่ง'
+                },
+                {
+                    keywords: ['smart locker', 'ล็อกเกอร์', 'ตู้'],
+                    answer: 'Smart Locker AI Add-on ผูกระบบวิชั่นกับตู้ล็อกเกอร์อัจฉริยะ เพื่อให้แน่ใจว่าพัสดุถูกวางในช่องที่ถูกต้องและติดตามได้'
+                }
+            ]
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'th' : 'en';
+            updateContent();
+        }
+
+        function updateContent() {
+            const elements = document.querySelectorAll('[data-en][data-th]');
+            elements.forEach(el => {
+                const text = el.getAttribute('data-' + currentLang);
+                if (text) {
+                    el.textContent = text;
+                }
+            });
+
+            const input = document.getElementById('chatInput');
+            const placeholder = input.getAttribute('data-' + currentLang + '-placeholder');
+            if (placeholder) {
+                input.placeholder = placeholder;
+            }
+        }
+
+        function toggleChatbot() {
+            const chatbot = document.getElementById('chatbot');
+            chatbot.classList.toggle('active');
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            addMessage(message, 'user');
+            input.value = '';
+
+            setTimeout(() => {
+                const response = getAIResponse(message);
+                addMessage(response, 'bot');
+            }, 500);
+        }
+
+        function addMessage(text, type) {
+            const messagesDiv = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.textContent = text;
+            
+            messageDiv.appendChild(contentDiv);
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function getAIResponse(query) {
+            const lowerQuery = query.toLowerCase();
+            const kb = knowledgeBase[currentLang];
+            
+            let bestMatch = null;
+            let maxScore = 0;
+
+            kb.forEach(item => {
+                let score = 0;
+                item.keywords.forEach(keyword => {
+                    if (lowerQuery.includes(keyword.toLowerCase())) {
+                        score += 1;
+                    }
+                });
+                
+                if (score > maxScore) {
+                    maxScore = score;
+                    bestMatch = item;
+                }
+            });
+
+            if (maxScore > 0) {
+                return bestMatch.answer;
+            } else {
+                return currentLang === 'en' 
+                    ? "I don't have information about that. Try asking about VisiRoute's features, address verification, recipient confirmation, pricing, or our impact."
+                    : "ฉันไม่มีข้อมูลเกี่ยวกับเรื่องนั้น ลองถามเกี่ยวกับฟีเจอร์ของ VisiRoute การตรวจสอบที่อยู่ การยืนยันผู้รับ ราคา หรือผลกระทบของเรา";
+            }
+        }
+
+        document.getElementById('chatInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
